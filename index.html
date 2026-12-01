@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="it" data-dimensione="normale">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IN_CHIARO — Prima del clic, metti in chiaro</title>
+  <meta name="description" content="Verifica un canale online legato ai farmaci prima di aprire un link. Tutto resta sul tuo dispositivo.">
+  <meta name="theme-color" content="#16263A">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icone/logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="icone/favicon-32.png">
+  <link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="IN_CHIARO">
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <a class="salta-al-contenuto" href="#input-principale">Vai alla barra di verifica</a>
+
+  <header class="testata">
+    <div class="testata-riga">
+      <div class="marchio">
+        <img class="marchio-logo" src="icone/logo.svg" alt="" width="52" height="52">
+        <div>
+          <h1 class="marchio-nome"><span class="marchio-in">IN</span><span class="marchio-trattino">_</span><span class="marchio-chiaro">CHIARO</span></h1>
+          <p class="slogan">Prima del clic, metti in chiaro.</p>
+        </div>
+      </div>
+
+      <details class="preferenze">
+        <summary class="preferenze-apri">
+          <span data-icona="preferenze"></span>
+          <span>Testo e voce</span>
+        </summary>
+        <div class="controlli-accessibilita" role="group" aria-label="Preferenze di lettura e audio">
+          <div class="gruppo-dimensione" role="group" aria-labelledby="etichetta-dimensione">
+            <span class="etichetta-controllo" id="etichetta-dimensione">Dimensione del testo</span>
+            <div class="segmenti">
+              <button type="button" class="btn-dimensione" data-dimensione="normale" aria-label="Testo normale (A)" aria-pressed="true">A</button>
+              <button type="button" class="btn-dimensione" data-dimensione="grande" aria-label="Testo grande (A+)" aria-pressed="false">A+</button>
+              <button type="button" class="btn-dimensione" data-dimensione="molto-grande" aria-label="Testo molto grande (A++)" aria-pressed="false">A++</button>
+            </div>
+          </div>
+          <button type="button" id="btn-suoni" class="btn-preferenza" aria-pressed="true">Suoni: Attivi</button>
+          <button type="button" id="btn-voce-auto" class="btn-preferenza" aria-pressed="false">Leggi automaticamente gli esiti: Disattiva</button>
+          <button type="button" id="btn-velocita-voce" class="btn-preferenza" aria-pressed="false">Velocità voce: Normale</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <div id="banner-demo" class="banner-demo" role="status" hidden>
+    <span class="etichetta-demo">Demo</span>
+    <span id="testo-banner-demo"></span>
+  </div>
+
+  <main id="contenuto-principale" class="contenuto-principale">
+    <section class="sezione-barra" aria-labelledby="titolo-barra">
+      <h2 id="titolo-barra" class="titolo-sezione">Controlla <span class="evidenziato">prima</span> di proseguire</h2>
+      <p class="descrizione-sezione">
+        Inserisci un link, carica uno screenshot o fotografa una confezione. Tutto resta sul tuo dispositivo.
+      </p>
+      <p id="suggerimento-ios" class="suggerimento-ios" hidden>
+        <span data-icona="telefono"></span>
+        Su iPhone il tasto "Condividi" non può aprire IN_CHIARO: copia il link e incollalo qui.
+      </p>
+
+      <form id="modulo-barra" class="modulo-barra" novalidate>
+        <div class="riga-input">
+          <label for="input-principale" class="etichetta-input">
+            Link del sito o testo dell'annuncio
+          </label>
+          <div class="campo-e-invio">
+            <input
+              id="input-principale"
+              name="inputPrincipale"
+              type="text"
+              class="input-principale"
+              placeholder="Es. https://www.sito.test oppure testo dell'annuncio"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button type="submit" id="btn-verifica" class="btn btn-primario">
+              <span data-icona="lente"></span>
+              <span>Verifica</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="azioni-barra" role="group" aria-label="Azioni rapide di inserimento">
+          <button type="button" id="btn-incolla" class="btn btn-azione tessera">
+            <span data-icona="appunti"></span>
+            <span class="tessera-testo"><strong>Incolla link</strong> <small>dagli appunti</small></span>
+          </button>
+
+          <button type="button" id="btn-screenshot" class="btn btn-azione tessera">
+            <span data-icona="immagine"></span>
+            <span class="tessera-testo"><strong>Carica screenshot</strong> <small>di un annuncio o di un sito</small></span>
+          </button>
+
+          <button type="button" id="btn-foto" class="btn btn-azione tessera">
+            <span data-icona="fotocamera"></span>
+            <span class="tessera-testo"><strong>Scatta foto</strong> <small>della confezione</small></span>
+          </button>
+
+          <button type="button" id="btn-parla" class="btn btn-azione tessera" hidden>
+            <span data-icona="microfono"></span>
+            <span class="tessera-testo"><strong>Parla</strong> <small>usa la voce</small></span>
+          </button>
+        </div>
+
+        <!-- Input file nascosti ma attivati dai pulsanti accessibili sopra -->
+        <input
+          type="file"
+          id="input-screenshot"
+          accept="image/*"
+          class="visivamente-nascosto"
+          tabindex="-1"
+          aria-hidden="true"
+        >
+        <input
+          type="file"
+          id="input-foto"
+          accept="image/*"
+          capture="environment"
+          class="visivamente-nascosto"
+          tabindex="-1"
+          aria-hidden="true"
+        >
+      </form>
+
+      <p class="link-guida">
+        <button type="button" id="btn-guida-confezione" class="btn btn-collegamento">
+          <span data-icona="scatola"></span>
+          <span>Integratore o farmaco? Apri la guida alla confezione</span>
+          <span data-icona="freccia" class="freccia"></span>
+        </button>
+      </p>
+
+      <p id="stato-barra" class="stato-barra" role="status" aria-live="polite"></p>
+      <details id="hint-comandi-vocali" class="comandi-vocali" hidden>
+        <summary>Comandi vocali: premi "Parla" e di' un comando</summary>
+        <ul>
+          <li><strong>"Verifica un sito"</strong> seguito dall'indirizzo, oppure <strong>"Verifica"</strong> per controllare la barra</li>
+          <li><strong>"Leggi un annuncio"</strong>, <strong>"Carica screenshot"</strong>, <strong>"Scatta foto"</strong>, <strong>"Confezione"</strong></li>
+          <li><strong>"Sì"</strong>, <strong>"No"</strong>, <strong>"Non so"</strong> per rispondere alle domande guidate</li>
+          <li><strong>"Incolla"</strong>, <strong>"Cancella"</strong>, <strong>"Torna su"</strong></li>
+          <li><strong>"Testo grande"</strong>, <strong>"Testo molto grande"</strong>, <strong>"Testo normale"</strong></li>
+          <li><strong>"Attiva suoni"</strong> / <strong>"Disattiva suoni"</strong>, <strong>"Attiva lettura automatica"</strong> / <strong>"Disattiva lettura automatica"</strong>, <strong>"Voce lenta"</strong> / <strong>"Voce normale"</strong></li>
+          <li><strong>"Ripeti"</strong>, <strong>"Ferma"</strong>, <strong>"Ministero"</strong>, <strong>"Aiuto"</strong></li>
+          <li>Puoi anche dire il nome di un pulsante che vedi sullo schermo.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section
+      id="pannello-ambiguo"
+      class="pannello-ambiguo"
+      aria-labelledby="titolo-ambiguo"
+      hidden
+    >
+      <h2 id="titolo-ambiguo" tabindex="-1">È un link o un annuncio?</h2>
+      <p>Non riconosciamo un indirizzo web completo. Scegli cosa vuoi controllare:</p>
+      <div class="scelte-ambigue">
+        <button type="button" id="btn-scelta-link" class="btn btn-grande">
+          <span data-icona="globo"></span>
+          <span>È un link (Verifica il sito)</span>
+        </button>
+        <button type="button" id="btn-scelta-annuncio" class="btn btn-grande">
+          <span data-icona="documento"></span>
+          <span>È un annuncio (Leggi l'annuncio)</span>
+        </button>
+      </div>
+    </section>
+
+    <section
+      id="area-risultati"
+      class="area-risultati"
+      aria-live="polite"
+      aria-atomic="false"
+    ></section>
+  </main>
+
+  <footer class="pie-di-pagina" aria-label="Informazioni di sicurezza e emergenza">
+    <p id="testo-pie-di-pagina">Per ogni dubbio contatta: medico, farmacista o servizi del SSN. In emergenza chiama il 112.</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

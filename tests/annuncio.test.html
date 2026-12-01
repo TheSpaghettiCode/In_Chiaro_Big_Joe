@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Modulo 2 — leggi-annuncio.js | IN_CHIARO</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 18px;
+      line-height: 1.5;
+      max-width: 52rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      color: #111827;
+    }
+    .riepilogo {
+      padding: 0.85rem 1rem;
+      border-radius: 0.5rem;
+      border: 2px solid #1d4ed8;
+      background: #eff6ff;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .riepilogo.errore {
+      border-color: #b91c1c;
+      background: #fef2f2;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 0.6rem;
+      text-align: left;
+    }
+    th {
+      background: #f3f4f6;
+    }
+    .stato-ok {
+      color: #065f46;
+      font-weight: 700;
+    }
+    .stato-errore {
+      color: #991b1b;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <h1>Test automatici Modulo 2 (<code>leggi-annuncio.js</code>)</h1>
+  <div id="riepilogo" class="riepilogo" role="status" aria-live="polite">Esecuzione test in corso…</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Caso di test</th>
+        <th>Atteso</th>
+        <th>Ottenuto</th>
+        <th>Esito</th>
+      </tr>
+    </thead>
+    <tbody id="tabella-risultati"></tbody>
+  </table>
+
+  <script type="module">
+    import { normalizzaTesto, trovaSegnaliNelTesto } from "../js/leggi-annuncio.js";
+
+    const tbody = document.getElementById("tabella-risultati");
+    const riepilogo = document.getElementById("riepilogo");
+    const risultati = [];
+
+    function asserisciUguale(nome, ottenuto, atteso) {
+      risultati.push({ nome, ottenuto, atteso, ok: ottenuto === atteso });
+    }
+
+    async function eseguiTest() {
+      const resp = await fetch("../data/segnali.json");
+      const { segnali } = await resp.json();
+
+      asserisciUguale(
+        "Normalizzazione rimuove accenti e maiuscole",
+        normalizzaTesto("Città ÀÈÌÒÙ   Senza\nRicetta"),
+        "cita aeioù senza ricetta".replace("cita aeioù", "citta aeiou")
+      );
+
+      const occ1 = trovaSegnaliNelTesto(
+        "Prodotto A. Disponibile online senza ricetta. Non serve la ricetta medica.",
+        segnali
+      );
+      asserisciUguale("Annuncio 1 trova 2 frasi (senza ricetta + non serve la ricetta)", occ1.length, 2);
+      asserisciUguale("Annuncio 1 id primo segnale è ricetta", occ1[0]?.segnale?.id, "ricetta");
+
+      const occ2 = trovaSegnaliNelTesto(
+        "Integratore B. Guarisce rapidamente e sostituisce i farmaci.",
+        segnali
+      );
+      asserisciUguale("Annuncio 2 trova 2 frasi (guarisce + sostituisce i farmaci)", occ2.length, 2);
+      asserisciUguale(
+        "Annuncio 2 id segnale è integratore_come_cura",
+        occ2[0]?.segnale?.id,
+        "integratore_come_cura"
+      );
+
+      const occAccenti = trovaSegnaliNelTesto("GUARÌSCE AL POSTO DEL FARMÀCO", segnali);
+      asserisciUguale("Riconosce frasi anche con maiuscole e accenti", occAccenti.length, 2);
+
+      const occZero = trovaSegnaliNelTesto("Prodotto A informativo generico.", segnali);
+      asserisciUguale("Testo neutro trova 0 segnali", occZero.length, 0);
+
+      let superati = 0;
+      for (const r of risultati) {
+        if (r.ok) superati += 1;
+        const tr = document.createElement("tr");
+        const tdNome = document.createElement("td");
+        tdNome.textContent = r.nome;
+        const tdAtteso = document.createElement("td");
+        tdAtteso.textContent = String(r.atteso);
+        const tdOttenuto = document.createElement("td");
+        tdOttenuto.textContent = String(r.ottenuto);
+        const tdEsito = document.createElement("td");
+        tdEsito.className = r.ok ? "stato-ok" : "stato-errore";
+        tdEsito.textContent = r.ok ? "✅ OK" : "❌ ERRORE";
+        tr.append(tdNome, tdAtteso, tdOttenuto, tdEsito);
+        tbody.appendChild(tr);
+      }
+
+      const falliti = risultati.length - superati;
+      riepilogo.textContent = `Test completati: ${superati}/${risultati.length} OK (${falliti} errori).`;
+      if (falliti > 0) {
+        riepilogo.classList.add("errore");
+      }
+    }
+
+    eseguiTest();
+  </script>
+</body>
+</html>

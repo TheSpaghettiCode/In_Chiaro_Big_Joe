@@ -1,0 +1,50 @@
+{
+  "nota": "Ogni testo segnato TODO_FONTE va completato dal team con dati presi da fonti ufficiali (Ministero della Salute, AIFA). Finché resta TODO_FONTE, l'app mostra 'Contenuto in verifica sulle fonti ufficiali' e non usa quel testo.",
+  "fonte": "TODO_FONTE",
+  "url_banca_dati_aifa": "TODO_FONTE",
+  "differenza": {
+    "testo": "TODO_FONTE",
+    "fonte": "TODO_FONTE"
+  },
+  "dove_guardare": [
+    {
+      "id": "fronte",
+      "zona": "Fronte della confezione",
+      "indicazione": "TODO_FONTE",
+      "fonte": "TODO_FONTE"
+    },
+    {
+      "id": "retro",
+      "zona": "Retro e lati della confezione",
+      "indicazione": "TODO_FONTE",
+      "fonte": "TODO_FONTE"
+    },
+    {
+      "id": "interno",
+      "zona": "Foglio all'interno della confezione",
+      "indicazione": "TODO_FONTE",
+      "fonte": "TODO_FONTE"
+    }
+  ],
+  "diciture": [
+    {
+      "id": "dicitura_1",
+      "testo": "TODO_FONTE",
+      "significato": "TODO_FONTE",
+      "fonte": "TODO_FONTE"
+    },
+    {
+      "id": "dicitura_2",
+      "testo": "TODO_FONTE",
+      "significato": "TODO_FONTE",
+      "fonte": "TODO_FONTE"
+    },
+    {
+      "id": "demo_prova",
+      "solo_demo": true,
+      "testo": "dicitura di prova in chiaro",
+      "significato": "Questa è una dicitura simulata, usata solo per provare il riconoscimento in modalità dimostrativa. Non corrisponde a nessuna dicitura reale.",
+      "fonte": "Dato simulato per la modalità dimostrativa"
+    }
+  ]
+}

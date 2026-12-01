@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test M4 — voce.js | IN_CHIARO</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 18px;
+      line-height: 1.5;
+      max-width: 52rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      color: #111827;
+    }
+    .riepilogo {
+      padding: 0.85rem 1rem;
+      border-radius: 0.5rem;
+      border: 2px solid #1d4ed8;
+      background: #eff6ff;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .riepilogo.errore {
+      border-color: #b91c1c;
+      background: #fef2f2;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 0.6rem;
+      text-align: left;
+    }
+    th {
+      background: #f3f4f6;
+    }
+    .stato-ok {
+      color: #065f46;
+      font-weight: 700;
+    }
+    .stato-errore {
+      color: #991b1b;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <h1>Test automatici M4 (<code>voce.js</code>)</h1>
+  <div id="riepilogo" class="riepilogo" role="status" aria-live="polite">Esecuzione test in corso…</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Caso di test</th>
+        <th>Atteso</th>
+        <th>Ottenuto</th>
+        <th>Esito</th>
+      </tr>
+    </thead>
+    <tbody id="tabella-risultati"></tbody>
+  </table>
+
+  <script type="module">
+    import {
+      interpretaComandoVocale,
+      indirizzoDaDettato,
+      impostaUltimoEsito,
+      ottieniUltimoEsito,
+      creaPulsanteAscolta
+    } from "../js/voce.js";
+
+    const tbody = document.getElementById("tabella-risultati");
+    const riepilogo = document.getElementById("riepilogo");
+    const risultati = [];
+
+    function asserisciUguale(nome, ottenuto, atteso) {
+      risultati.push({ nome, ottenuto, atteso, ok: ottenuto === atteso });
+    }
+
+    asserisciUguale(
+      "Comando 'verifica un sito'",
+      interpretaComandoVocale("Verifica un sito!").azione,
+      "verifica_sito"
+    );
+    asserisciUguale(
+      "Comando 'verifica un sito' con resto",
+      interpretaComandoVocale("verifica un sito farmacia-esempio-due.test").resto,
+      "farmacia-esempio-due.test"
+    );
+    asserisciUguale(
+      "Comando 'leggi un annuncio'",
+      interpretaComandoVocale("Leggi un annuncio").azione,
+      "leggi_annuncio"
+    );
+    asserisciUguale("'Farmacista' non è più un comando", interpretaComandoVocale("Farmacista").tipo, "testo");
+    asserisciUguale("Comando 'carica screenshot'", interpretaComandoVocale("Carica screenshot").azione, "carica_screenshot");
+    asserisciUguale("Comando 'scatta una foto'", interpretaComandoVocale("Scatta una foto").azione, "scatta_foto");
+    asserisciUguale("Comando 'testo molto grande'", interpretaComandoVocale("Testo molto grande").valore, "molto-grande");
+    asserisciUguale("Comando 'disattiva i suoni'", interpretaComandoVocale("Disattiva i suoni").valore, false);
+    asserisciUguale("Comando 'attiva lettura automatica'", interpretaComandoVocale("Attiva lettura automatica").valore, true);
+    asserisciUguale("Comando 'voce lenta'", interpretaComandoVocale("Voce lenta").valore, "lenta");
+    asserisciUguale("Risposta 'Sì' con accento", interpretaComandoVocale("Sì").valore, "si");
+    asserisciUguale("Risposta 'non so'", interpretaComandoVocale("Non so.").valore, "non_so");
+    asserisciUguale("Comando 'è un link'", interpretaComandoVocale("È un link").valore, "link");
+    asserisciUguale("Comando 'leggi l'annuncio'", interpretaComandoVocale("Leggi l'annuncio").azione, "leggi_annuncio");
+    asserisciUguale("Comando 'ferma'", interpretaComandoVocale("Stop").azione, "ferma");
+    asserisciUguale("Comando 'aiuto'", interpretaComandoVocale("Aiuto").azione, "aiuto");
+    asserisciUguale(
+      "'verifica il sito' con indirizzo dettato",
+      indirizzoDaDettato(interpretaComandoVocale("Verifica il sito farmacia-esempio-due punto test").resto),
+      "farmacia-esempio-due.test"
+    );
+    asserisciUguale(
+      "Comando 'integratore o farmaco'",
+      interpretaComandoVocale("Integratore o farmaco?").azione,
+      "confezione"
+    );
+    asserisciUguale(
+      "Comando 'ripeti'",
+      interpretaComandoVocale("Ripeti.").azione,
+      "ripeti"
+    );
+    asserisciUguale(
+      "Testo libero resta tipo testo",
+      interpretaComandoVocale("https://farmacia-autorizzata-demo.test").tipo,
+      "testo"
+    );
+
+    impostaUltimoEsito("Esito di prova");
+    asserisciUguale("Memoria ultimo esito per ripeti", ottieniUltimoEsito(), "Esito di prova");
+
+    const btn = creaPulsanteAscolta(() => "Testo di prova");
+    asserisciUguale("Pulsante Ascolta creato con aria-pressed='false'", btn.getAttribute("aria-pressed"), "false");
+
+    let superati = 0;
+    for (const r of risultati) {
+      if (r.ok) superati += 1;
+      const tr = document.createElement("tr");
+      const tdNome = document.createElement("td");
+      tdNome.textContent = r.nome;
+      const tdAtteso = document.createElement("td");
+      tdAtteso.textContent = String(r.atteso);
+      const tdOttenuto = document.createElement("td");
+      tdOttenuto.textContent = String(r.ottenuto);
+      const tdEsito = document.createElement("td");
+      tdEsito.className = r.ok ? "stato-ok" : "stato-errore";
+      tdEsito.textContent = r.ok ? "✅ OK" : "❌ ERRORE";
+      tr.append(tdNome, tdAtteso, tdOttenuto, tdEsito);
+      tbody.appendChild(tr);
+    }
+
+    const falliti = risultati.length - superati;
+    riepilogo.textContent = `Test completati: ${superati}/${risultati.length} OK (${falliti} errori).`;
+    if (falliti > 0) {
+      riepilogo.classList.add("errore");
+    }
+  </script>
+</body>
+</html>

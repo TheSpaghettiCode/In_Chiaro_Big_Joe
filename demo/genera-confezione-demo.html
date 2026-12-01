@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confezione simulata — IN_CHIARO</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 18px;
+      max-width: 56rem;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+      color: #111827;
+    }
+    canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border: 2px solid #374151;
+      margin: 0.75rem 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Confezione simulata per il Modulo 3</h1>
+  <p>Immagine generata sul dispositivo con un prodotto generico. Contiene solo la dicitura simulata di <code>guida-confezione.json</code>, usata per provare il riconoscimento in modalità dimostrativa.</p>
+
+  <canvas id="canvas-confezione" width="880" height="520" aria-label="Anteprima confezione simulata"></canvas>
+  <a id="dl-confezione" download="confezione-demo.png" href="#">Scarica confezione-demo.png</a>
+
+  <script>
+    const canvas = document.getElementById("canvas-confezione");
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = "#1f2937";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(16, 16, canvas.width - 32, canvas.height - 32);
+
+    ctx.fillStyle = "#1f2937";
+    ctx.font = "bold 56px Arial, sans-serif";
+    ctx.fillText("Prodotto A", 60, 120);
+
+    ctx.font = "30px Arial, sans-serif";
+    ctx.fillText("Confezione simulata per la demo", 60, 180);
+
+    ctx.fillStyle = "#0f4c81";
+    ctx.fillRect(60, 240, 760, 90);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 40px Arial, sans-serif";
+    ctx.fillText("DICITURA DI PROVA IN CHIARO", 84, 300);
+
+    ctx.fillStyle = "#1f2937";
+    ctx.font = "28px Arial, sans-serif";
+    ctx.fillText("Lotto: 0000 - Contenuto: 30 unità", 60, 400);
+    ctx.fillText("Sito di esempio: www.sito-demo.test", 60, 450);
+
+    document.getElementById("dl-confezione").href = canvas.toDataURL("image/png");
+  </script>
+</body>
+</html>

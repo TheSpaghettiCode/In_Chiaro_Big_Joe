@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test M7 — lo-sapevi.js e pwa.js | IN_CHIARO</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 18px;
+      line-height: 1.5;
+      max-width: 52rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      color: #111827;
+    }
+    .riepilogo {
+      padding: 0.85rem 1rem;
+      border-radius: 0.5rem;
+      border: 2px solid #1d4ed8;
+      background: #eff6ff;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .riepilogo.errore {
+      border-color: #b91c1c;
+      background: #fef2f2;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 0.6rem;
+      text-align: left;
+    }
+    th {
+      background: #f3f4f6;
+    }
+    .stato-ok {
+      color: #065f46;
+      font-weight: 700;
+    }
+    .stato-errore {
+      color: #991b1b;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <h1>Test automatici M7 (<code>lo-sapevi.js</code>, <code>pwa.js</code>)</h1>
+  <div id="riepilogo" class="riepilogo" role="status" aria-live="polite">Esecuzione test in corso…</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Caso di test</th>
+        <th>Atteso</th>
+        <th>Ottenuto</th>
+        <th>Esito</th>
+      </tr>
+    </thead>
+    <tbody id="tabella-risultati"></tbody>
+  </table>
+
+  <script type="module">
+    import { impostaVociLoSapevi, scegliLoSapevi } from "../js/lo-sapevi.js";
+    import { eDispositivoIos, leggiCondivisione } from "../js/pwa.js";
+
+    const tbody = document.getElementById("tabella-risultati");
+    const riepilogo = document.getElementById("riepilogo");
+    const risultati = [];
+
+    function asserisciUguale(nome, ottenuto, atteso) {
+      risultati.push({ nome, ottenuto, atteso, ok: ottenuto === atteso });
+    }
+
+    async function eseguiTest() {
+      const dati = await (await fetch("../data/lo-sapevi.json")).json();
+      asserisciUguale("lo-sapevi.json contiene 3 voci", dati.voci.length, 3);
+      asserisciUguale("Ogni voce ha una fonte", dati.voci.every((v) => v.fonte && !v.fonte.includes("TODO_FONTE")), true);
+      asserisciUguale(
+        "Nessuna voce usa parole d'accusa",
+        dati.voci.some((v) => /falso|truffa|illegale/i.test(v.testo.replace("annunci illegali", ""))),
+        false
+      );
+
+      impostaVociLoSapevi(dati.voci);
+      asserisciUguale("Esito confezione: voce integratore", scegliLoSapevi("confezione")?.id, "integratore_o_farmaco");
+      asserisciUguale("Esito presente: voce ricetta", scegliLoSapevi("presente")?.id, "solo_senza_ricetta");
+      const primo = scegliLoSapevi("non_presente")?.id;
+      const secondo = scegliLoSapevi("non_presente")?.id;
+      const terzo = scegliLoSapevi("non_presente")?.id;
+      asserisciUguale("Rotazione: due voci diverse di seguito", primo !== secondo, true);
+      asserisciUguale("Rotazione: ricomincia dopo due voci", terzo, primo);
+      asserisciUguale("Esito sconosciuto: usa comunque una voce", Boolean(scegliLoSapevi("altro")), true);
+
+      impostaVociLoSapevi([{ id: "x", testo: "Testo", fonte: "TODO_FONTE", esiti: ["presente"] }]);
+      asserisciUguale("Voce senza fonte non viene mostrata", scegliLoSapevi("presente"), null);
+
+      asserisciUguale(
+        "Condivisione: link nel parametro link",
+        leggiCondivisione("?link=" + encodeURIComponent("https://farmacia-esempio-due.test/pagina")),
+        "https://farmacia-esempio-due.test/pagina"
+      );
+      asserisciUguale(
+        "Condivisione: link dentro il testo",
+        leggiCondivisione("?testo=" + encodeURIComponent("Guarda qui farmaci-subito-demo.test")),
+        "Guarda qui farmaci-subito-demo.test"
+      );
+      asserisciUguale("Condivisione: nessun link", leggiCondivisione("?testo=ciao"), "");
+      asserisciUguale("Condivisione: indirizzo senza parametri", leggiCondivisione(""), "");
+
+      asserisciUguale("iPhone riconosciuto", eDispositivoIos({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)", platform: "iPhone", maxTouchPoints: 5 }), true);
+      asserisciUguale("Android non è iPhone", eDispositivoIos({ userAgent: "Mozilla/5.0 (Linux; Android 14)", platform: "Linux armv8l", maxTouchPoints: 5 }), false);
+
+      let superati = 0;
+      for (const r of risultati) {
+        if (r.ok) superati += 1;
+        const tr = document.createElement("tr");
+        const tdNome = document.createElement("td");
+        tdNome.textContent = r.nome;
+        const tdAtteso = document.createElement("td");
+        tdAtteso.textContent = String(r.atteso);
+        const tdOttenuto = document.createElement("td");
+        tdOttenuto.textContent = String(r.ottenuto);
+        const tdEsito = document.createElement("td");
+        tdEsito.className = r.ok ? "stato-ok" : "stato-errore";
+        tdEsito.textContent = r.ok ? "✅ OK" : "❌ ERRORE";
+        tr.append(tdNome, tdAtteso, tdOttenuto, tdEsito);
+        tbody.appendChild(tr);
+      }
+
+      const falliti = risultati.length - superati;
+      riepilogo.textContent = `Test completati: ${superati}/${risultati.length} OK (${falliti} errori).`;
+      if (falliti > 0) {
+        riepilogo.classList.add("errore");
+      }
+    }
+
+    eseguiTest();
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# File di sistema ed editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/
+
+# Python
+__pycache__/
+*.pyc
+
+# Segreti (mai nel repository)
+.env

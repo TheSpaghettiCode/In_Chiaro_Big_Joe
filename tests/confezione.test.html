@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Modulo 3 — confezione.js | IN_CHIARO</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 18px;
+      line-height: 1.5;
+      max-width: 52rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      color: #111827;
+    }
+    .riepilogo {
+      padding: 0.85rem 1rem;
+      border-radius: 0.5rem;
+      border: 2px solid #1d4ed8;
+      background: #eff6ff;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .riepilogo.errore {
+      border-color: #b91c1c;
+      background: #fef2f2;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 0.6rem;
+      text-align: left;
+    }
+    th {
+      background: #f3f4f6;
+    }
+    .stato-ok {
+      color: #065f46;
+      font-weight: 700;
+    }
+    .stato-errore {
+      color: #991b1b;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <h1>Test automatici Modulo 3 (<code>confezione.js</code>)</h1>
+  <div id="riepilogo" class="riepilogo" role="status" aria-live="polite">Esecuzione test in corso…</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Caso di test</th>
+        <th>Atteso</th>
+        <th>Ottenuto</th>
+        <th>Esito</th>
+      </tr>
+    </thead>
+    <tbody id="tabella-risultati"></tbody>
+  </table>
+
+  <script type="module">
+    import {
+      dicitureUtilizzabili,
+      eSegnaposto,
+      trovaDicitureNelTesto,
+      urlBancaDatiValido
+    } from "../js/confezione.js";
+
+    const tbody = document.getElementById("tabella-risultati");
+    const riepilogo = document.getElementById("riepilogo");
+    const risultati = [];
+
+    function asserisciUguale(nome, ottenuto, atteso) {
+      risultati.push({ nome, ottenuto, atteso, ok: ottenuto === atteso });
+    }
+
+    async function eseguiTest() {
+      const resp = await fetch("../data/guida-confezione.json");
+      const guida = await resp.json();
+
+      asserisciUguale("TODO_FONTE è un segnaposto", eSegnaposto("TODO_FONTE"), true);
+      asserisciUguale("Stringa vuota è un segnaposto", eSegnaposto("  "), true);
+      asserisciUguale("Testo con fonte non è un segnaposto", eSegnaposto("Testo reale"), false);
+
+      const demo = dicitureUtilizzabili(guida.diciture, "demo");
+      asserisciUguale("In demo è utilizzabile solo la dicitura simulata", demo.map((d) => d.id).join(","), "demo_prova");
+
+      const ufficiale = dicitureUtilizzabili(guida.diciture, "ufficiale");
+      asserisciUguale("In modalità ufficiale nessuna dicitura finché ci sono TODO_FONTE", ufficiale.length, 0);
+
+      const trovate = trovaDicitureNelTesto(
+        "PRODOTTO A\nDICITURA DI\nPROVA IN CHIARO\nlotto 123",
+        demo
+      );
+      asserisciUguale("Riconosce la dicitura anche su più righe e in maiuscolo", trovate[0]?.id, "demo_prova");
+
+      const conPunteggiatura = trovaDicitureNelTesto("«Dicitura di prova — in chiaro.»", demo);
+      asserisciUguale("Ignora punteggiatura e trattini", conPunteggiatura.length, 1);
+
+      const parziale = trovaDicitureNelTesto("dicitura di prova", demo);
+      asserisciUguale("Dicitura incompleta non viene riconosciuta", parziale.length, 0);
+
+      const vuoto = trovaDicitureNelTesto("", demo);
+      asserisciUguale("Testo vuoto: nessuna dicitura", vuoto.length, 0);
+
+      asserisciUguale("URL AIFA segnaposto: pulsante nascosto", urlBancaDatiValido("TODO_FONTE"), "");
+      asserisciUguale("URL non https: rifiutato", urlBancaDatiValido("http://esempio.test/"), "");
+      asserisciUguale("URL https valido: accettato", urlBancaDatiValido("https://esempio.test/"), "https://esempio.test/");
+
+      let superati = 0;
+      for (const r of risultati) {
+        if (r.ok) superati += 1;
+        const tr = document.createElement("tr");
+        const tdNome = document.createElement("td");
+        tdNome.textContent = r.nome;
+        const tdAtteso = document.createElement("td");
+        tdAtteso.textContent = String(r.atteso);
+        const tdOttenuto = document.createElement("td");
+        tdOttenuto.textContent = String(r.ottenuto);
+        const tdEsito = document.createElement("td");
+        tdEsito.className = r.ok ? "stato-ok" : "stato-errore";
+        tdEsito.textContent = r.ok ? "✅ OK" : "❌ ERRORE";
+        tr.append(tdNome, tdAtteso, tdOttenuto, tdEsito);
+        tbody.appendChild(tr);
+      }
+
+      const falliti = risultati.length - superati;
+      riepilogo.textContent = `Test completati: ${superati}/${risultati.length} OK (${falliti} errori).`;
+      if (falliti > 0) {
+        riepilogo.classList.add("errore");
+      }
+    }
+
+    eseguiTest();
+  </script>
+</body>
+</html>

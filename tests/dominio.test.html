@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Modulo 1 — dominio.js | IN_CHIARO</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 18px;
+      line-height: 1.5;
+      max-width: 52rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      color: #111827;
+    }
+    .riepilogo {
+      padding: 0.85rem 1rem;
+      border-radius: 0.5rem;
+      border: 2px solid #1d4ed8;
+      background: #eff6ff;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .riepilogo.errore {
+      border-color: #b91c1c;
+      background: #fef2f2;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 0.6rem;
+      text-align: left;
+    }
+    th {
+      background: #f3f4f6;
+    }
+    .stato-ok {
+      color: #065f46;
+      font-weight: 700;
+    }
+    .stato-errore {
+      color: #991b1b;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <h1>Test automatici Modulo 1 (<code>dominio.js</code>)</h1>
+  <div id="riepilogo" class="riepilogo" role="status" aria-live="polite">Esecuzione test in corso…</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Caso di test</th>
+        <th>Atteso</th>
+        <th>Ottenuto</th>
+        <th>Esito</th>
+      </tr>
+    </thead>
+    <tbody id="tabella-risultati"></tbody>
+  </table>
+
+  <script type="module">
+    import {
+      estraiPrimoUrl,
+      normalizzaDominio,
+      creaInsiemeDomini,
+      verificaDominio
+    } from "../js/dominio.js";
+
+    const tbody = document.getElementById("tabella-risultati");
+    const riepilogo = document.getElementById("riepilogo");
+    const risultati = [];
+
+    function asserisciUguale(nome, ottenuto, atteso) {
+      const ok = ottenuto === atteso;
+      risultati.push({ nome, ottenuto, atteso, ok });
+    }
+
+    async function eseguiTest() {
+      const [demoResp, abbrResp] = await Promise.all([
+        fetch("../data/elenco-demo.json"),
+        fetch("../data/abbreviatori.json")
+      ]);
+      const demoJson = await demoResp.json();
+      const abbrJson = await abbrResp.json();
+
+      const elenco = creaInsiemeDomini(demoJson.domini);
+      const abbreviatori = creaInsiemeDomini(abbrJson.domini);
+
+      // 1. Verifica contenuto elenco demo
+      asserisciUguale("Elenco demo contiene 2 domini", elenco.size, 2);
+      asserisciUguale("farmacia-autorizzata-demo.test presente nel JSON", elenco.has("farmacia-autorizzata-demo.test"), true);
+      asserisciUguale("farmacia-esempio-due.test presente nel JSON", elenco.has("farmacia-esempio-due.test"), true);
+      asserisciUguale("farmaci-subito-demo.test NON presente nel JSON", elenco.has("farmaci-subito-demo.test"), false);
+
+      // 2. Normalizzazione URL
+      asserisciUguale(
+        "Normalizza protocollo, www, porta, percorso e query",
+        normalizzaDominio("HTTPS://WWW.Farmacia-Autorizzata-Demo.TEST:8443/pagina?a=1#top"),
+        "farmacia-autorizzata-demo.test"
+      );
+      asserisciUguale(
+        "Estrae il primo URL da una frase",
+        estraiPrimoUrl("Guarda qui https://farmacia-esempio-due.test/info."),
+        "https://farmacia-esempio-due.test/info"
+      );
+      asserisciUguale(
+        "Converte IDN tramite URL.hostname (Punycode)",
+        normalizzaDominio("https://www.farmàcia-demo.test/ciao"),
+        new URL("https://farmàcia-demo.test").hostname
+      );
+      asserisciUguale(
+        "Ignora email e restituisce null",
+        normalizzaDominio("info@farmacia-autorizzata-demo.test"),
+        null
+      );
+
+      // 3. Esiti verificaDominio
+      asserisciUguale(
+        "Dominio demo 1 presente",
+        verificaDominio("https://www.farmacia-autorizzata-demo.test/prodotti", { elenco, abbreviatori }).stato,
+        "presente"
+      );
+      asserisciUguale(
+        "Dominio demo 2 presente",
+        verificaDominio("farmacia-esempio-due.test", { elenco, abbreviatori }).stato,
+        "presente"
+      );
+      asserisciUguale(
+        "Dominio demo 3 non presente",
+        verificaDominio("https://farmaci-subito-demo.test", { elenco, abbreviatori }).stato,
+        "non_presente"
+      );
+      asserisciUguale(
+        "Confronto esatto: sottodominio non autorizzato",
+        verificaDominio("https://sub.farmacia-autorizzata-demo.test", { elenco, abbreviatori }).stato,
+        "non_presente"
+      );
+      asserisciUguale(
+        "Link abbreviato riconosciuto (demo)",
+        verificaDominio("https://corto-demo.test/abc", { elenco, abbreviatori }).stato,
+        "abbreviato"
+      );
+      asserisciUguale(
+        "Link abbreviato riconosciuto (bit.ly)",
+        verificaDominio("https://bit.ly/esempio", { elenco, abbreviatori }).stato,
+        "abbreviato"
+      );
+      asserisciUguale(
+        "Testo senza URL -> non_valido",
+        verificaDominio("questo testo non ha indirizzi web", { elenco, abbreviatori }).stato,
+        "non_valido"
+      );
+
+      let superati = 0;
+      for (const r of risultati) {
+        if (r.ok) superati += 1;
+        const tr = document.createElement("tr");
+        tr.innerHTML = "";
+
+        const tdNome = document.createElement("td");
+        tdNome.textContent = r.nome;
+        const tdAtteso = document.createElement("td");
+        tdAtteso.textContent = String(r.atteso);
+        const tdOttenuto = document.createElement("td");
+        tdOttenuto.textContent = String(r.ottenuto);
+        const tdEsito = document.createElement("td");
+        tdEsito.className = r.ok ? "stato-ok" : "stato-errore";
+        tdEsito.textContent = r.ok ? "✅ OK" : "❌ ERRORE";
+
+        tr.append(tdNome, tdAtteso, tdOttenuto, tdEsito);
+        tbody.appendChild(tr);
+      }
+
+      const falliti = risultati.length - superati;
+      riepilogo.textContent = `Test completati: ${superati}/${risultati.length} OK (${falliti} errori).`;
+      if (falliti > 0) {
+        riepilogo.classList.add("errore");
+      }
+    }
+
+    eseguiTest();
+  </script>
+</body>
+</html>

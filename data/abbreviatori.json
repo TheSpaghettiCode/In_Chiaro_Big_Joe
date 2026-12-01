@@ -1,0 +1,20 @@
+{
+  "descrizione": "Domini di servizi di abbreviazione link",
+  "domini": [
+    "corto-demo.test",
+    "bit.ly",
+    "t.co",
+    "tinyurl.com",
+    "ow.ly",
+    "is.gd",
+    "rb.gy",
+    "cutt.ly",
+    "buff.ly",
+    "rebrand.ly",
+    "shorturl.at",
+    "goo.gl",
+    "lnkd.in",
+    "tiny.cc",
+    "v.gd"
+  ]
+}

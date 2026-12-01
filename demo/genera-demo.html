@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generatore annunci simulati — IN_CHIARO</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 18px;
+      max-width: 56rem;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+      color: #111827;
+    }
+    canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border: 2px solid #374151;
+      margin: 0.75rem 0;
+    }
+    .scheda {
+      margin-bottom: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Annunci simulati per modalità dimostrativa</h1>
+  <p>Queste immagini sono generate interamente sul dispositivo tramite HTML e Canvas con domini <code>.test</code> e prodotti generici.</p>
+
+  <section class="scheda">
+    <h2>Annuncio demo 1</h2>
+    <canvas id="canvas-demo-1" width="880" height="440" aria-label="Anteprima annuncio simulato 1"></canvas>
+    <a id="dl-1" download="annuncio-demo-1.png" href="#">Scarica annuncio-demo-1.png</a>
+  </section>
+
+  <section class="scheda">
+    <h2>Annuncio demo 2</h2>
+    <canvas id="canvas-demo-2" width="880" height="440" aria-label="Anteprima annuncio simulato 2"></canvas>
+    <a id="dl-2" download="annuncio-demo-2.png" href="#">Scarica annuncio-demo-2.png</a>
+  </section>
+
+  <script>
+    function disegnaAnnuncio(idCanvas, idLink, titolo, righe) {
+      const canvas = document.getElementById(idCanvas);
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#1f2937";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(16, 16, canvas.width - 32, canvas.height - 32);
+
+      ctx.fillStyle = "#0f4c81";
+      ctx.fillRect(16, 16, canvas.width - 32, 76);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 28px Arial, sans-serif";
+      ctx.fillText(titolo, 42, 64);
+
+      ctx.fillStyle = "#111827";
+      ctx.font = "bold 36px Arial, sans-serif";
+      let y = 150;
+      righe.forEach((riga, idx) => {
+        if (idx === 1) {
+          ctx.font = "32px Arial, sans-serif";
+        }
+        ctx.fillText(riga, 42, y);
+        y += 58;
+      });
+
+      const dataUrl = canvas.toDataURL("image/png");
+      document.getElementById(idLink).href = dataUrl;
+      return dataUrl;
+    }
+
+    const url1 = disegnaAnnuncio("canvas-demo-1", "dl-1", "ANNUNCIO SIMULATO 1", [
+      "Prodotto A",
+      "Disponibile online senza ricetta.",
+      "Non serve la ricetta medica.",
+      "Sito: https://farmaci-subito-demo.test"
+    ]);
+
+    const url2 = disegnaAnnuncio("canvas-demo-2", "dl-2", "ANNUNCIO SIMULATO 2", [
+      "Integratore B",
+      "Guarisce rapidamente e",
+      "sostituisce i farmaci.",
+      "Sito: https://farmacia-esempio-due.test"
+    ]);
+
+    document.documentElement.dataset.png1 = url1;
+    document.documentElement.dataset.png2 = url2;
+  </script>
+</body>
+</html>

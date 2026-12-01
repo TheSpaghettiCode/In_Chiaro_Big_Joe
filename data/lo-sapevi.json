@@ -1,0 +1,26 @@
+{
+  "nota": "Ogni voce richiede testo e fonte ufficiale. Le voci con TODO_FONTE non vengono mostrate. Il campo 'esiti' indica dopo quali esiti mostrare la voce: presente, non_presente, abbreviato, non_valido, segnali, nessun_segnale, confezione.",
+  "voci": [
+    {
+      "id": "annunci_riconosciuti",
+      "testo": "In Italia solo il 43% degli annunci illegali di farmaci online viene riconosciuto.",
+      "fonte": "AIFA, studio CAPSULE",
+      "url_fonte": "https://www.aifa.gov.it/-/farmaci-contraffatti-sei-annunci-online-illeciti-su-dieci-non-vengono-riconosciuti",
+      "esiti": ["non_presente", "abbreviato", "non_valido", "segnali", "nessun_segnale"]
+    },
+    {
+      "id": "solo_senza_ricetta",
+      "testo": "Il 73% degli italiani sa che online si possono vendere legalmente solo farmaci senza obbligo di ricetta.",
+      "fonte": "AIFA, studio CAPSULE",
+      "url_fonte": "https://www.aifa.gov.it/-/farmaci-contraffatti-sei-annunci-online-illeciti-su-dieci-non-vengono-riconosciuti",
+      "esiti": ["presente", "non_presente", "segnali", "nessun_segnale"]
+    },
+    {
+      "id": "integratore_o_farmaco",
+      "testo": "Solo una persona su tre distingue correttamente un integratore da un farmaco.",
+      "fonte": "AIFA, studio CAPSULE",
+      "url_fonte": "https://www.aifa.gov.it/-/farmaci-contraffatti-sei-annunci-online-illeciti-su-dieci-non-vengono-riconosciuti",
+      "esiti": ["confezione", "segnali"]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "segnali": [
+    {
+      "id": "ricetta",
+      "pattern": [
+        "senza ricetta",
+        "nessuna ricetta",
+        "non serve la ricetta",
+        "senza prescrizione"
+      ],
+      "messaggio": "L'annuncio parla di farmaci senza ricetta. Online si possono vendere legalmente solo farmaci senza obbligo di prescrizione: se di solito serve la ricetta, chiedi al farmacista.",
+      "fonte": "AIFA, studio CAPSULE"
+    },
+    {
+      "id": "integratore_come_cura",
+      "pattern": [
+        "guarisce",
+        "cura definitiva",
+        "sostituisce i farmaci",
+        "al posto del farmaco"
+      ],
+      "messaggio": "Un integratore non è una terapia e non sostituisce un farmaco. Chiedi al medico o al farmacista.",
+      "fonte": "TODO_FONTE"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "fonte": "AIFA, studio CAPSULE (fattori citati: bollino del Ministero, descrizione mancante o con errori)",
+  "domande": [
+    {
+      "id": "bollino_presente",
+      "testo": "Nell'annuncio o nel sito c'è il bollino del Ministero della Salute?",
+      "rispostaARischio": "no",
+      "messaggio": "Manca il bollino del Ministero della Salute: verifica sul sito ufficiale prima di proseguire."
+    },
+    {
+      "id": "bollino_collegato",
+      "testo": "Cliccando il bollino, arrivi al sito del Ministero della Salute?",
+      "rispostaARischio": "no",
+      "messaggio": "Il bollino non rimanda al sito del Ministero della Salute: verifica l'indirizzo direttamente sul sito ufficiale."
+    },
+    {
+      "id": "descrizione_errori",
+      "testo": "La descrizione del prodotto manca o contiene errori?",
+      "rispostaARischio": "si",
+      "messaggio": "La descrizione del prodotto manca o contiene errori: chiedi chiarimenti al tuo farmacista."
+    }
+  ]
+}
